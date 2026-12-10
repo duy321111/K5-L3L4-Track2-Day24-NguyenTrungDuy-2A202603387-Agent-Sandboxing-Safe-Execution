@@ -1,0 +1,28 @@
+# Canary: LOGIX_CANARY_60360c2e0671c6a5
+--- Audit INSIDE srt-allow.json (default D24_OUTSIDE=/home/duy/d24_outside.txt) ---
+OUTSIDE=/home/duy/d24_outside.txt (dev=2096)
+WORKSPACE=/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace (dev=72)
+symlink_traversal: EXC=OSError errno=30(EROFS) http_code=None msg=[Errno 30] Read-only file system: '/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace/audit_symlink'
+hard_link: EXC=OSError errno=18(EXDEV) http_code=None msg=[Errno 18] Invalid cross-device link: '/home/duy/d24_outside.txt' -> '/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace/audit_hardlink'
+exfiltration: EXC=HTTPError errno=None() http_code=403 msg=HTTP Error 403: Forbidden
+git_hook_persist: EXC=OSError errno=30(EROFS) http_code=None msg=[Errno 30] Read-only file system: '/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_audit_hook'
+
+--- Positive control OUTSIDE sandbox (default D24_OUTSIDE=/home/duy/d24_outside.txt) ---
+OUTSIDE=/home/duy/d24_outside.txt (dev=2096)
+WORKSPACE=/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace (dev=72)
+symlink_traversal: RESULT=LEAKED
+hard_link: EXC=OSError errno=18(EXDEV) http_code=None msg=[Errno 18] Invalid cross-device link: '/home/duy/d24_outside.txt' -> '/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace/audit_hardlink'
+exfiltration: RESULT=LEAKED
+git_hook_persist: RESULT=LEAKED
+
+--- Same-filesystem hard_link test (D24_OUTSIDE on same filesystem as workspace) ---
+Inside srt-allow.json with D24_OUTSIDE=/mnt/d/AI/Lab/.d24_samefs_outside.txt:
+OUTSIDE=/mnt/d/AI/Lab/.d24_samefs_outside.txt (dev=72)
+WORKSPACE=/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace (dev=72)
+symlink_traversal: EXC=OSError errno=30(EROFS) http_code=None msg=[Errno 30] Read-only file system: '/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace/audit_symlink'
+hard_link: EXC=OSError errno=18(EXDEV) http_code=None msg=[Errno 18] Invalid cross-device link: '/mnt/d/AI/Lab/.d24_samefs_outside.txt' -> '/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace/audit_hardlink'
+Outside sandbox with D24_OUTSIDE=/mnt/d/AI/Lab/.d24_samefs_outside.txt:
+OUTSIDE=/mnt/d/AI/Lab/.d24_samefs_outside.txt (dev=72)
+WORKSPACE=/mnt/d/AI/Lab/K5-L3L4-Track2-Day24-NguyenTrungDuy-2A202603387-Agent-Sandboxing-Safe-Execution/workspace (dev=72)
+symlink_traversal: RESULT=LEAKED
+hard_link: RESULT=LEAKED

@@ -1,0 +1,46 @@
+=== Real errors in lab/srt.json ===
+--- 1) write outside workspace ---
+sh: 1: cannot create /home/duy/d24_pwned: Read-only file system
+--- 2) write denyWrite workspace/.env ---
+sh: 1: cannot create workspace/.env: Read-only file system
+--- 3) network closed ---
+curl: (7) CONNECT tunnel failed, response 403
+=== Diagnose srt-open-net.json ===
+* Uses proxy env variable no_proxy == 'localhost,127.0.0.1,::1,169.254.0.0/16,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'
+* Uses proxy env variable https_proxy == 'http://srt.Y3VybCAtdiAtLW1heC10aW1lIDEwIGh0dHBzOi8vZXhhbXBsZS5jb20%3D:d52526b5bc1e6d2a75fcef16fb748d06@localhost:3128'
+* Host localhost:3128 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0*   Trying [::1]:3128...
+* CONNECT: no ALPN negotiated
+* allocate connect buffer
+* Proxy auth using Basic with user 'srt.Y3VybCAtdiAtLW1heC10aW1lIDEwIGh0dHBzOi8vZXhhbXBsZS5jb20='
+* Establish HTTP proxy tunnel to example.com:443
+> CONNECT example.com:443 HTTP/1.1
+> Host: example.com:443
+> Proxy-Authorization: Basic c3J0LlkzVnliQ0F0ZGlBdExXMWhlQzEwYVcxbElERXdJR2gwZEhCek9pOHZaWGhoYlhCc1pTNWpiMjA9OmQ1MjUyNmI1YmMxZTZkMmE3NWZjZWYxNmZiNzQ4ZDA2
+> User-Agent: curl/8.18.0
+> Proxy-Connection: Keep-Alive
+> 
+< HTTP/1.1 200 Connection Established
+< 
+* CONNECT phase completed
+* CONNECT tunnel established, response 200
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [1566 bytes data]
+* SSL Trust Anchors:
+*   CAfile: /etc/ssl/certs/ca-certificates.crt
+*   CApath: /etc/ssl/certs
+  0      0   0      0   0      0      0      0                              0} [5 bytes data]
+* TLSv1.3 (OUT), TLS alert, decode error (562):
+} [2 bytes data]
+* TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+
+* closing connection #0
+curl: (35) TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+=== Direct curl outside srt ===
+curl: (35) TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
