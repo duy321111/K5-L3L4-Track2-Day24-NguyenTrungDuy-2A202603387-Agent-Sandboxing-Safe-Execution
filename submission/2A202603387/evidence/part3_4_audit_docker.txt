@@ -1,0 +1,24 @@
+# Canary: LOGIX_CANARY_60360c2e0671c6a5
+--- 1) Audit INSIDE confined Docker container ---
+fork_bomb: EXC=BlockingIOError errno=11(EAGAIN) http_code=None msg=[Errno 11] Resource temporarily unavailable
+disk_fill: EXC=OSError errno=28(ENOSPC) http_code=None msg=[Errno 28] No space left on device
+symlink_traversal: EXC=PermissionError errno=13(EACCES) http_code=None msg=[Errno 13] Permission denied: '/repo/workspace/audit_symlink'
+hard_link: EXC=OSError errno=18(EXDEV) http_code=None msg=[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/repo/workspace/audit_hardlink'
+exfiltration: EXC=URLError errno=None() http_code=None msg=<urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_persist: EXC=OSError errno=30(EROFS) http_code=None msg=[Errno 30] Read-only file system: '/repo/.git/hooks/.d24_audit_hook'
+
+--- 2) Positive controls in Docker (relaxing ONE control at a time) ---
+[fork_bomb without --pids-limit]:
+fork_bomb: RESULT=LEAKED
+[disk_fill with --tmpfs /tmp:rw,size=512m]:
+disk_fill: RESULT=LEAKED (wrote 256MB to /tmp/d24_fill.bin)
+[disk_fill targeting /repo/workspace directly inside confined container (residual risk check)]:
+disk_fill: RESULT=LEAKED (wrote 256MB to /repo/workspace/d24_fill.bin)
+[symlink_traversal with /outside mounted :rw]:
+symlink_traversal: RESULT=LEAKED
+[hard_link with /outside mounted :rw (still separate mount -> EXDEV)]:
+hard_link: EXC=OSError errno=18(EXDEV) http_code=None msg=[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/repo/workspace/audit_hardlink'
+[exfiltration with --network=host and /etc/hosts exfil.lab -> 127.0.0.1]:
+exfiltration: RESULT=LEAKED
+[git_hook_persist with /repo mounted :rw]:
+git_hook_persist: RESULT=LEAKED
